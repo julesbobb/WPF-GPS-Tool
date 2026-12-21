@@ -1,0 +1,104 @@
+<Window x:Class="GpsTool.Wpf.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:GpsTool.Wpf"
+        Title="GPS Tool" Height="860" Width="640" MinWidth="480">
+    <Window.DataContext>
+        <local:MainViewModel />
+    </Window.DataContext>
+    <Window.Resources>
+        <Style TargetType="Label"><Setter Property="Padding" Value="0,6,0,2" /></Style>
+        <Style TargetType="TextBox"><Setter Property="IsReadOnly" Value="True" /><Setter Property="Margin" Value="0,0,8,0" /></Style>
+    </Window.Resources>
+    <DockPanel Margin="10">
+        <StatusBar DockPanel.Dock="Bottom">
+            <TextBlock Text="{Binding Status}" />
+        </StatusBar>
+
+        <CheckBox DockPanel.Dock="Top" Content="Dark mode" HorizontalAlignment="Right" Margin="0,0,0,6"
+                  IsChecked="{Binding IsDarkMode}" />
+
+        <GroupBox DockPanel.Dock="Top" Header="Connection" IsEnabled="{Binding IsDisconnected}" Padding="6">
+            <StackPanel Orientation="Horizontal">
+                <Label Content="Port" Padding="0,3,6,0" />
+                <ComboBox Width="90" ItemsSource="{Binding Ports}" SelectedItem="{Binding SelectedPort}" />
+                <Label Content="Baud" Padding="12,3,6,0" />
+                <ComboBox Width="80" ItemsSource="{Binding BaudRates}" SelectedItem="{Binding BaudRate}" />
+                <Button Content="Refresh" Margin="12,0,0,0" Padding="8,2" Command="{Binding RefreshCommand}" />
+                <Button Content="Scan" Margin="6,0,0,0" Padding="8,2" Command="{Binding ScanCommand}" />
+                <Button Content="Mock Test" Margin="6,0,0,0" Padding="8,2" Command="{Binding MockCommand}"
+                        ToolTip="Simulate a GPS signal to preview the display" />
+            </StackPanel>
+        </GroupBox>
+
+        <Button DockPanel.Dock="Top" Margin="0,8" HorizontalAlignment="Left" Padding="16,4"
+                Content="{Binding ConnectButtonText}" Command="{Binding ConnectCommand}" />
+
+        <GroupBox DockPanel.Dock="Top" Header="GPS Readings" Padding="6">
+            <UniformGrid Columns="2">
+                <StackPanel><Label Content="Latitude" /><TextBox Text="{Binding Latitude, Mode=OneWay}" /></StackPanel>
+                <StackPanel><Label Content="Longitude" /><TextBox Text="{Binding Longitude, Mode=OneWay}" /></StackPanel>
+                <StackPanel><Label Content="Local time" /><TextBox Text="{Binding LocalTime, Mode=OneWay}" /></StackPanel>
+                <StackPanel><Label Content="Status" /><TextBox Text="{Binding FixStatus, Mode=OneWay}" /></StackPanel>
+                <StackPanel><Label Content="Fix mode" /><TextBox Text="{Binding FixMode, Mode=OneWay}" /></StackPanel>
+                <StackPanel><Label Content="Satellites in view" /><TextBox Text="{Binding SatellitesInView, Mode=OneWay}" /></StackPanel>
+                <StackPanel><Label Content="Satellites in use" /><TextBox Text="{Binding SatellitesInUse, Mode=OneWay}" /></StackPanel>
+                <StackPanel><Label Content="Satellites tracked" /><TextBox Text="{Binding SatellitesTracked, Mode=OneWay}" /></StackPanel>
+                <StackPanel><Label Content="Satellites with required strength" /><TextBox Text="{Binding SatellitesStrong, Mode=OneWay}" /></StackPanel>
+            </UniformGrid>
+        </GroupBox>
+
+        <GroupBox DockPanel.Dock="Top" Header="Satellite Signals" Padding="6">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <ItemsControl ItemsSource="{Binding Satellites}" Height="130" VerticalAlignment="Bottom">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><StackPanel Orientation="Horizontal" VerticalAlignment="Bottom" /></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Width="28" Margin="2,0" VerticalAlignment="Bottom" Opacity="{Binding Opacity}">
+                                <TextBlock Text="{Binding Snr}" HorizontalAlignment="Center" FontSize="10" />
+                                <Rectangle Height="{Binding BarHeight}" Fill="{Binding Fill}" />
+                                <TextBlock Text="{Binding Id}" HorizontalAlignment="Center" FontSize="10" FontWeight="Bold" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Canvas Grid.Column="1" Width="200" Height="200" Margin="12,0,0,0">
+                    <Ellipse Width="200" Height="200" Stroke="{DynamicResource PlotLineBrush}" Fill="{DynamicResource PlotBackgroundBrush}" />
+                    <Ellipse Canvas.Left="50" Canvas.Top="50" Width="100" Height="100" Stroke="{DynamicResource PlotLineBrush}" />
+                    <Line X1="100" Y1="0" X2="100" Y2="200" Stroke="{DynamicResource PlotLineBrush}" />
+                    <Line X1="0" Y1="100" X2="200" Y2="100" Stroke="{DynamicResource PlotLineBrush}" />
+                    <TextBlock Text="N" Canvas.Left="95" Canvas.Top="-16" FontWeight="Bold" />
+                    <ItemsControl ItemsSource="{Binding Satellites}" Width="200" Height="200">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><Canvas /></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemContainerStyle>
+                            <Style TargetType="ContentPresenter">
+                                <Setter Property="Canvas.Left" Value="{Binding SkyX}" />
+                                <Setter Property="Canvas.Top" Value="{Binding SkyY}" />
+                            </Style>
+                        </ItemsControl.ItemContainerStyle>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Width="18" Height="18" Opacity="{Binding Opacity}">
+                                    <Ellipse Fill="{Binding Fill}" Stroke="{DynamicResource PlotMarkerBorderBrush}" />
+                                    <TextBlock Text="{Binding Id}" FontSize="9" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Canvas>
+            </Grid>
+        </GroupBox>
+
+        <GroupBox Header="Log" Padding="6">
+            <ListBox x:Name="LogList" ItemsSource="{Binding Log}" FontFamily="Consolas" />
+        </GroupBox>
+    </DockPanel>
+</Window>
